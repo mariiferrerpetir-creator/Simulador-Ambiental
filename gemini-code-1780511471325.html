@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Sobrevivirá el Ecosistema?</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+        }
+        .heading-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .ui-transition {
+            transition: all 0.4s ease;
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col justify-between">
+
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
+                    <i data-lucide="tree-pine" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white heading-font uppercase">¿Sobrevivirá el Ecosistema?</h1>
+                    <p class="text-xs text-slate-400">Simulador ambiental: Aprende a cuidar tu planeta tomando decisiones</p>
+                </div>
+            </div>
+            <div class="bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 text-xs">
+                <span class="text-slate-500 block uppercase font-bold text-[9px]">Progreso del juego</span>
+                <span id="hud-turn" class="font-mono text-teal-400 text-sm font-bold">Decisión: 1 / 6</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <section class="lg:col-span-5 bg-slate-900/80 border border-slate-800 p-5 rounded-2xl shadow-xl flex flex-col justify-between gap-6">
+            <div>
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-4 h-4 text-emerald-400"></i> ¿Qué camino vas a tomar?
+                    </h2>
+                </div>
+                
+                <div id="decision-container" class="space-y-4">
+                    <span id="decision-category" class="text-[10px] font-bold tracking-widest uppercase bg-slate-800 px-2.5 py-1 rounded-md text-teal-400">Tema</span>
+                    <h3 id="decision-title" class="text-base font-bold text-white heading-font leading-snug">Cargando situación...</h3>
+                    <p id="decision-desc" class="text-xs text-slate-400 leading-relaxed">Explicación sencilla del problema actual.</p>
+                    
+                    <div id="options-group" class="space-y-2.5 pt-2"></div>
+                </div>
+            </div>
+
+            <div id="event-box" class="hidden bg-rose-950/30 border border-rose-900/50 p-4 rounded-xl flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-500 shrink-0 mt-0.5 animate-bounce"></i>
+                <div>
+                    <h4 class="text-xs font-bold text-rose-400 uppercase tracking-wide">¡Problema inesperado de última hora!</h4>
+                    <p id="event-text" class="text-[11px] text-slate-400 leading-relaxed mt-0.5"></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-2xl shadow-xl">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-5 flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4 text-teal-400"></i> Estado de la Naturaleza y la Salud
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-900">
+                        <div class="flex justify-between text-xs font-medium mb-1.5">
+                            <span class="text-slate-300">💨 Contaminación del Aire</span>
+                            <span id="txt-air" class="font-mono text-sky-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                            <div id="bar-air" class="ui-transition h-full bg-sky-500" style="width: 0%"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-500 block mt-1">Humo, gases de fábricas y tubos de escape.</span>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-900">
+                        <div class="flex justify-between text-xs font-medium mb-1.5">
+                            <span class="text-slate-300">💧 Contaminación del Agua</span>
+                            <span id="txt-water" class="font-mono text-blue-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                            <div id="bar-water" class="ui-transition h-full bg-blue-500" style="width: 0%"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-500 block mt-1">Basura y líquidos sucios en ríos y mares.</span>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-900">
+                        <div class="flex justify-between text-xs font-medium mb-1.5">
+                            <span class="text-slate-300">🌱 Contaminación del Suelo</span>
+                            <span id="txt-soil" class="font-mono text-amber-500">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                            <div id="bar-soil" class="ui-transition h-full bg-amber-600" style="width: 0%"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-500 block mt-1">Químicos en la tierra y acumulación de basura.</span>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-900">
+                        <div class="flex justify-between text-xs font-medium mb-1.5">
+                            <span class="text-slate-300">🦊 Variedad de Animales y Plantas</span>
+                            <span id="txt-biodiv" class="font-mono text-emerald-400">100%</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                            <div id="bar-biodiv" class="ui-transition h-full bg-emerald-500" style="width: 100%"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-500 block mt-1">Salud de la fauna y flora de la región.</span>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-900 col-span-1 md:col-span-2">
+                        <div class="flex justify-between text-xs font-medium mb-1.5">
+                            <span class="text-slate-300">❤️ Salud de las Personas</span>
+                            <span id="txt-health" class="font-mono text-rose-400">100%</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                            <div id="bar-health" class="ui-transition h-full bg-rose-500" style="width: 100%"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-500 block mt-1">Enfermedades causadas por vivir en un entorno sucio.</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 border-t border-slate-800 pt-5">
+                    <div class="bg-gradient-to-r from-slate-950 to-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-200 heading-font">Salud General del Planeta</span>
+                                <span id="status-badge" class="text-[9px] font-bold uppercase px-2 py-0.5 rounded tracking-wider">Estable</span>
+                            </div>
+                            <p class="text-xs text-slate-400">Es el aguante del ecosistema. Si llega a 0%, la naturaleza ya no puede limpiarse sola y colapsa.</p>
+                        </div>
+                        <div class="w-full md:w-36 text-center md:text-right">
+                            <span id="txt-k" class="text-3xl font-black font-mono block text-emerald-400">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-4 flex flex-col h-32">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <i data-lucide="activity" class="w-3.5 h-3.5 text-slate-600"></i> Diario de la Región
+                </span>
+                <div id="action-log" class="flex-1 text-xs text-slate-400 overflow-y-auto space-y-1 bg-slate-950 p-3 rounded-xl border border-slate-900">
+                    <div class="text-emerald-400">&gt; Todo está limpio y en calma. Comienza a tomar decisiones.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="screen-report" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-2xl w-full bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-2xl shadow-2xl my-auto">
+            <span class="text-xs font-bold text-teal-400 tracking-wider uppercase">Resultado de tu Gestión Ambiental</span>
+            <h2 id="report-end-title" class="text-2xl md:text-3xl font-black text-white mt-1 mb-2 heading-font">Evaluando tu impacto...</h2>
+            <div id="report-status-tag" class="text-xs font-bold uppercase inline-block px-3 py-1 rounded-md mb-6">Fin del juego</div>
+
+            <div class="space-y-4 text-slate-300 text-xs leading-relaxed mb-6">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2 heading-font">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 text-teal-400"></i> Explicación de lo que pasó
+                </h3>
+                <div id="report-body-text" class="space-y-3"></div>
+            </div>
+
+            <div class="border-t border-slate-800 pt-4 flex flex-col sm:flex-row gap-3 justify-between items-center">
+                <div class="text-center sm:text-left">
+                    <span class="text-[10px] text-slate-500 block uppercase font-bold">Aguante Final del Entorno</span>
+                    <span id="report-final-k" class="text-xl font-bold font-mono text-white">0%</span>
+                </div>
+                <button onclick="location.reload()" class="cursor-pointer w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg text-xs uppercase tracking-wider font-mono">
+                    Volver a jugar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-900 p-4 text-center text-xs text-slate-600 bg-slate-950/40">
+        Juego Educativo Ambiental &bull; © 2026
+    </footer>
+
+    <script>
+        // BANCO DE PREGUNTAS EN IDIOMA SENCILLO Y CLARO
+        const scenarioTree = [
+            {
+                category: "Desarrollo Urbano (Casas y Ciudad)",
+                title: "Creación de nuevas viviendas",
+                desc: "Mucha gente nueva está llegando a vivir a la región y necesitan casas. Tienes que elegir dónde y cómo construirlas:",
+                options: [
+                    {
+                        text: "Cortar una parte del bosque cercano para construir casas normales rápidamente y sin costo extra.",
+                        log: "Se talaron árboles para hacer casas. Los animales perdieron su hogar.",
+                        impact: { air: 10, water: 15, soil: 10, biodiv: -20, health: -5 }
+                    },
+                    {
+                        text: "Construir edificios ecológicos hacia arriba, con techos llenos de plantas y calles que absorban el agua de lluvia.",
+                        log: "Elegiste edificios verdes. Se aprovechó mejor el espacio y se protegió el agua.",
+                        impact: { air: 2, water: 5, soil: 2, biodiv: -5, health: 5 }
+                    }
+                ]
+            },
+            {
+                category: "Fábricas e Industrias",
+                title: "Los líquidos sucios de las fábricas",
+                desc: "Las fábricas de la zona están pidiendo permiso para tirar sus líquidos sucios directamente a los ríos de la ciudad para ahorrar dinero. ¿Qué haces?",
+                options: [
+                    {
+                        text: "Darles permiso para que sigan produciendo y generando empleos sin ponerles trabas.",
+                        log: "Las fábricas tiraron químicos al río. El agua se volvió tóxica.",
+                        impact: { air: 0, water: 35, soil: 10, biodiv: -30, health: -25 }
+                    },
+                    {
+                        text: "Obligarlas por ley a limpiar sus aguas sucias mediante plantas de filtrado antes de tocarlas con el río.",
+                        log: "Se obligó a las fábricas a limpiar sus desechos. El agua se salvó.",
+                        impact: { air: 5, water: -10, soil: 0, biodiv: 5, health: 10 }
+                    }
+                ]
+            },
+            {
+                category: "Agricultura (Campos de comida)",
+                title: "Cómo proteger los cultivos de plagas",
+                desc: "Hay una plaga de bichos comiéndose las plantas de comida de la región. Los agricultores necesitan una solución urgente:",
+                options: [
+                    {
+                        text: "Venderles venenos químicos potentes para matar a todos los insectos de forma inmediata.",
+                        log: "Se usaron venenos químicos fuertes. La tierra se dañó y se envenenaron insectos buenos.",
+                        impact: { air: 5, water: 15, soil: 30, biodiv: -25, health: -15 }
+                    },
+                    {
+                        text: "Ayudarles a usar insectos buenos que se coman a los malos y abonos naturales hechos de plantas.",
+                        log: "Elegiste métodos naturales. La tierra se mantuvo sana y fértil.",
+                        impact: { air: 0, water: 2, soil: -5, biodiv: 10, health: 5 }
+                    }
+                ]
+            },
+            {
+                category: "Manejo de Basura",
+                title: "El basurero municipal está lleno",
+                desc: "El gran hueco donde la ciudad tira la basura ya no da para más. Los líquidos podridos están empezando a filtrarse hacia el agua subterránea. ¿Qué medida tomas?",
+                options: [
+                    {
+                        text: "Abrir otro hueco gigante en la tierra al lado para seguir tirando basura igual que antes.",
+                        log: "Se abrió otro basurero sin protección. Los líquidos sucios llegaron al agua limpia del subsuelo.",
+                        impact: { air: 15, water: 25, soil: 25, biodiv: -15, health: -20 }
+                    },
+                    {
+                        text: "Prohibir los plásticos de un solo uso y crear una planta moderna para reciclar y hacer abono con la comida sobrante.",
+                        log: "Creaste un sistema de reciclaje. Hay menos basura en el suelo.",
+                        impact: { air: -5, water: -10, soil: -15, biodiv: 5, health: 10 }
+                    }
+                ]
+            },
+            {
+                category: "Transporte (Autos y Viajes)",
+                title: "Mejorar el tráfico y los viajes diarios",
+                desc: "La gente pasa horas atrapada en el tráfico. Los autos hacen mucho ruido y llenan el aire de humo negro. Tienes dos propuestas de transporte:",
+                options: [
+                    {
+                        text: "Hacer una autopista gigante con 6 carriles para que entren más autos particulares.",
+                        log: "Más espacio para autos trajo más humo a los pulmones de la gente.",
+                        impact: { air: 30, water: 5, soil: 5, biodiv: -15, health: -15 }
+                    },
+                    {
+                        text: "Invertir todo el dinero en trenes eléctricos modernos y carriles seguros para bicicletas.",
+                        log: "Inversión en trenes eléctricos. El aire se volvió mucho más respirable.",
+                        impact: { air: -10, water: 0, soil: 2, biodiv: 0, health: 15 }
+                    }
+                ]
+            },
+            {
+                category: "Conservación (Naturaleza protegida)",
+                title: "El destino del gran lago y sus humedales",
+                desc: "Un grupo de empresarios quiere rellenar con cemento un gran humedal lleno de aves y plantas para construir un hotel resort turístico. ¿Qué decides?",
+                options: [
+                    {
+                        text: "Darles el permiso para construir el hotel a cambio de que paguen impuestos altos a la ciudad.",
+                        log: "Se destruyó el humedal. El agua ya no tiene filtro natural y se ensucia el triple.",
+                        impact: { air: 10, water: 30, soil: 10, biodiv: -35, health: -10 }
+                    },
+                    {
+                        text: "Prohibir la construcción y declarar el humedal como un parque protegido donde nadie puede construir.",
+                        log: "El humedal quedó intacto. Las plantas y aves siguen limpiando nuestro entorno.",
+                        impact: { air: -5, water: -15, soil: -5, biodiv: 25, health: 5 }
+                    }
+                ]
+            }
+        ];
+
+        // PROBLEMAS ADICIONALES (EVENTOS INESPERADOS)
+        const randomCrises = [
+            { title: "¡Incendio en el bosque!", text: "Un fuerte calor provocó un incendio. El humo se metió a la ciudad y dañó los pulmones de los ciudadanos.", impact: { air: 20, biodiv: -15, health: -10 } },
+            { title: "¡Tubo de petróleo roto!", text: "Un tubo viejo se rompió y derramó petróleo pesado en el río principal de la región.", impact: { water: 25, biodiv: -20, soil: 10 } }
+        ];
+
+        // VARIABLES INICIALES (Métricas de 0 a 100)
+        let currentStep = 0;
+        let environmentState = {
+            air: 10,     // Niveles iniciales de contaminación (Bajos es mejor)
+            water: 15,   
+            soil: 10,    
+            biodiv: 90,  // Niveles iniciales de salud natural (Altos es mejor)
+            health: 85,  
+            k: 100       // Aguante general
+        };
+
+        function updateDashboard() {
+            // Mostrar texto de porcentajes
+            document.getElementById('txt-air').innerText = `${Math.round(environmentState.air)}%`;
+            document.getElementById('txt-water').innerText = `${Math.round(environmentState.water)}%`;
+            document.getElementById('txt-soil').innerText = `${Math.round(environmentState.soil)}%`;
+            document.getElementById('txt-biodiv').innerText = `${Math.round(environmentState.biodiv)}%`;
+            document.getElementById('txt-health').innerText = `${Math.round(environmentState.health)}%`;
+            document.getElementById('txt-k').innerText = `${Math.round(environmentState.k)}%`;
+
+            // Mover las barras visualmente
+            setBarStyle('bar-air', environmentState.air, true);
+            setBarStyle('bar-water', environmentState.water, true);
+            setBarStyle('bar-soil', environmentState.soil, true);
+            setBarStyle('bar-biodiv', environmentState.biodiv, false);
+            setBarStyle('bar-health', environmentState.health, false);
+
+            // Cambiar color de la etiqueta de "Aguante Total"
+            const kBarText = document.getElementById('txt-k');
+            const badge = document.getElementById('status-badge');
+            
+            if (environmentState.k >= 70) {
+                kBarText.className = "text-3xl font-black font-mono block text-emerald-400";
+                badge.innerText = "Naturaleza Sana";
+                badge.className = "text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+            } else if (environmentState.k >= 45) {
+                kBarText.className = "text-3xl font-black font-mono block text-amber-500";
+                badge.innerText = "Naturaleza Cansada / Alerta";
+                badge.className = "text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20";
+            } else {
+                kBarText.className = "text-3xl font-black font-mono block text-rose-500 animate-pulse";
+                badge.innerText = "¡Peligro de Colapso total!";
+                badge.className = "text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 animate-pulse";
+            }
+
+            document.getElementById('hud-turn').innerText = `Decisión: ${currentStep + 1} / 6`;
+        }
+
+        function setBarStyle(id, val, isPollution) {
+            const bar = document.getElementById(id);
+            bar.style.width = `${val}%`;
+            
+            if (isPollution) { // Para contaminación, subir es malo (rojo)
+                if (val < 35) bar.className = "ui-transition h-full bg-sky-500";
+                else if (val < 65) bar.className = "ui-transition h-full bg-amber-500";
+                else bar.className = "ui-transition h-full bg-rose-600 animate-pulse";
+            } else { // Para biodiversidad y salud, bajar es malo (rojo)
+                if (val > 65) bar.className = "ui-transition h-full bg-emerald-500";
+                else if (val > 40) bar.className = "ui-transition h-full bg-amber-500";
+                else bar.className = "ui-transition h-full bg-rose-600 animate-pulse";
+            }
+        }
+
+        function pushToLog(msg, colorClass = "text-slate-400") {
+            const log = document.getElementById('action-log');
+            log.innerHTML = `<div class="${colorClass}">&gt; ${msg}</div>` + log.innerHTML;
+        }
+
+        function renderScenario() {
+            if (currentStep >= scenarioTree.length) {
+                buildFinalReport();
+                return;
+            }
+
+            const node = scenarioTree[currentStep];
+            document.getElementById('decision-category').innerText = node.category;
+            document.getElementById('decision-title').innerText = node.title;
+            document.getElementById('decision-desc').innerText = node.desc;
+
+            const group = document.getElementById('options-group');
+            group.innerHTML = "";
+
+            node.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "cursor-pointer w-full text-left bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800/60 hover:border-teal-500/40 p-3 rounded-xl text-xs text-slate-300 hover:text-white ui-transition leading-relaxed shadow-sm flex gap-3 items-center group";
+                btn.innerHTML = `
+                    <div class="w-5 h-5 bg-slate-900 border border-slate-800 rounded-lg flex items-center justify-center text-[10px] font-bold group-hover:bg-teal-500/20 group-hover:text-teal-400 group-hover:border-teal-500/30 shrink-0 font-mono">${idx + 1}</div>
+                    <p class="flex-1">${opt.text}</p>
+                `;
+                btn.onclick = () => processSelection(opt);
+                group.appendChild(btn);
+            });
+
+            // Activar evento inesperado en las preguntas del medio (turnos 2 y 4)
+            const eventBox = document.getElementById('event-box');
+            if (currentStep === 2 || currentStep === 4) {
+                const crisis = randomCrises[Math.floor(Math.random() * randomCrises.length)];
+                
+                for (let key in crisis.impact) {
+                    environmentState[key] += crisis.impact[key];
+                }
+                
+                document.getElementById('event-text').innerText = crisis.text;
+                eventBox.classList.remove('hidden');
+                pushToLog(`URGENTE: ${crisis.title}`, "text-rose-400 font-bold");
+            } else {
+                eventBox.classList.add('hidden');
+            }
+        }
+
+        function processSelection(selectedOption) {
+            // Aplicar cambios de la respuesta elegida
+            for (let key in selectedOption.impact) {
+                environmentState[key] += selectedOption.impact[key];
+            }
+
+            // Conexiones causa-efecto lógicas:
+            // Si el agua está muy sucia, se mueren los peces y animales (baja biodiversidad y salud)
+            if (environmentState.water > 50) {
+                environmentState.biodiv -= 8;
+                environmentState.health -= 5;
+            }
+            // Si el aire está muy sucio, la gente se enferma mucho más
+            if (environmentState.air > 50) {
+                environmentState.health -= 10;
+            }
+
+            // Calcular el aguante general (K)
+            let averagePollution = (environmentState.air + environmentState.water + environmentState.soil) / 3;
+            environmentState.k = environmentState.biodiv - (averagePollution * 0.5);
+
+            // Evitar que los números salgan de los límites de 0 y 100
+            for (let key in environmentState) {
+                environmentState[key] = Math.max(0, Math.min(100, environmentState[key]));
+            }
+
+            pushToLog(selectedOption.log, "text-slate-300");
+            
+            currentStep++;
+            updateDashboard();
+            renderScenario();
+        }
+
+        // GENERAR INFORME EXPLICATIVO FINAL
+        function buildFinalReport() {
+            const modal = document.getElementById('screen-report');
+            const endTitle = document.getElementById('report-end-title');
+            const statusTag = document.getElementById('report-status-tag');
+            const body = document.getElementById('report-body-text');
+            const finalKSpan = document.getElementById('report-final-k');
+
+            let endCategory = "";
+            let tagClass = "";
+            let narrativeHTML = "";
+
+            const K = environmentState.k;
+
+            // Tres tipos de finales claros
+            if (K >= 70) {
+                endCategory = "¡Felicidades! Lograste un Desarrollo Sostenible";
+                tagClass = "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                narrativeHTML = `<p><strong>Diagnóstico de tu región:</strong> Has hecho un trabajo excelente. Demostraste que una ciudad puede crecer, tener fábricas y dar casas a las personas sin necesidad de destruir el agua, el aire o los bosques.</p>
+                                 <p>Gracias al uso de transporte limpio, reciclaje y agricultura natural, la naturaleza tiene la fuerza suficiente para limpiarse sola y mantenerse viva durante muchos años más.</p>`;
+            } else if (K >= 45 && K < 70) {
+                endCategory = "Desarrollo Moderado (Naturaleza en peligro)";
+                tagClass = "bg-amber-500/20 text-amber-400 border border-amber-500/30";
+                narrativeHTML = `<p><strong>Diagnóstico de tu región:</strong> Tu gestión fue regular. Lograste que la economía avanzara y la gente no se enfermara gravemente, pero sacrificaste demasiada naturaleza a cambio.</p>
+                                 <p>Los ríos están parcialmente sucios y los bosques quedaron desconectados. Si ocurre otro problema ambiental, la región no tendrá la fuerza suficiente para recuperarse sola.</p>`;
+            } else {
+                endCategory = "¡Colapso Ecológico! El entorno fue destruido";
+                tagClass = "bg-rose-500/20 text-rose-400 border border-rose-500/30 animate-pulse";
+                narrativeHTML = `<p><strong>Diagnóstico Crítico:</strong> La región se ha vuelto inhabitable. Se dio tanta prioridad a las ganancias rápidas y a las soluciones fáciles que se rompió el equilibrio del planeta.</p>
+                                 <p>Con el aire respirándose con dificultad, el agua llena de venenos y químicos, y los animales sin bosques donde vivir, la salud de las personas cayó a niveles muy peligrosos. El sistema ya no se puede recuperar.</p>`;
+            }
+
+            endTitle.innerText = endCategory;
+            statusTag.innerText = "Resultado de tu Auditoría";
+            statusTag.className = `text-xs font-bold uppercase inline-block px-3 py-1 rounded-md mb-4 ${tagClass}`;
+            finalKSpan.innerText = `${Math.round(K)}%`;
+            
+            body.innerHTML = narrativeHTML + `
+                <div class="mt-4 p-4 bg-slate-950 rounded-xl border border-slate-800 grid grid-cols-2 md:grid-cols-3 gap-3 text-center font-mono text-[11px]">
+                    <div><span class="text-slate-500 block text-[9px]">Aire Sucio</span><span class="text-white font-bold">${Math.round(environmentState.air)}%</span></div>
+                    <div><span class="text-slate-500 block text-[9px]">Agua Sucia</span><span class="text-white font-bold">${Math.round(environmentState.water)}%</span></div>
+                    <div><span class="text-slate-500 block text-[9px]">Suelo Dañado</span><span class="text-white font-bold">${Math.round(environmentState.soil)}%</span></div>
+                    <div><span class="text-slate-500 block text-[9px]">Vida Silvestre</span><span class="text-emerald-400 font-bold">${Math.round(environmentState.biodiv)}%</span></div>
+                    <div class="col-span-2 md:col-span-1"><span class="text-slate-500 block text-[9px]">Salud Humana</span><span class="text-rose-400 font-bold">${Math.round(environmentState.health)}%</span></div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        window.onload = () => {
+            updateDashboard();
+            renderScenario();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
